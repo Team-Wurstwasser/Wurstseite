@@ -1,0 +1,221 @@
+:root {
+  --bg: #0f1a2e;
+  --field: #16243d;
+  --wall: #2f4468;
+  --text: #e8ecf8;
+  --muted: #93a1c0;
+  --p1: #ffb454;   /* Spieler 1 (links) */
+  --p2: #6fd3c6;   /* Spieler 2 / Computer (rechts) */
+  --ball: #f4f1ff;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body { min-height: 100%; margin: 0; }
+
+body {
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.game-wrap { width: min(100%, 880px); }
+
+h1 {
+  margin: 0 0 12px;
+  font-size: clamp(2rem, 6vw, 3.25rem);
+  letter-spacing: 0.3em;
+  line-height: 1;
+}
+
+.hud {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 16px;
+  margin-bottom: 10px;
+  color: var(--muted);
+  visibility: hidden;
+}
+.hud[data-mode="1"] { grid-template-columns: 1fr auto; }
+.hud[data-mode="1"] .p2 { display: none; }
+.hud strong { color: var(--text); }
+
+.side { --c: var(--p1); }
+.side.p2 { --c: var(--p2); }
+.name { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.name > span:first-child { color: var(--c); font-weight: 700; }
+.p2 .name { flex-direction: row-reverse; }
+
+/* Lebensbalken: leert sich jeweils zur Spielfeldmitte hin */
+.bar { display: flex; gap: 4px; }
+.p2 .bar { flex-direction: row-reverse; }
+.bar i {
+  width: 18px;
+  height: 10px;
+  border: 2px solid var(--c);
+  border-radius: 2px;
+  background: var(--c);
+}
+.bar i.lost { background: transparent; opacity: 0.35; }
+
+.mid { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+
+.stage { position: relative; }
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 3px solid var(--wall);
+  border-radius: 4px;
+  background: var(--field);
+}
+
+.overlay {
+  position: absolute;
+  inset: 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 16px;
+  overflow: auto;
+  text-align: center;
+  background: rgba(15, 26, 46, 0.93);
+}
+.overlay h2 { margin: 0; font-size: 2rem; letter-spacing: 0.2em; }
+.overlay p { margin: 0; max-width: 46ch; line-height: 1.5; }
+.intro { color: var(--muted); }
+
+.buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+.btn {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 15.5rem;
+  padding: 14px 18px;
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  background: transparent;
+  border: 2px solid var(--wall);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.btn span { color: var(--muted); font-size: 0.8rem; line-height: 1.4; }
+.btn:hover { border-color: var(--p2); }
+.btn:focus-visible { outline: 3px solid var(--p1); outline-offset: 2px; }
+
+.hint { margin: 10px 0 0; color: var(--muted); font-size: 0.85rem; }
+
+@media (max-width: 600px) {
+  .overlay { gap: 8px; padding: 8px; }
+  .overlay h2 { font-size: 1.3rem; }
+  .intro, .btn span { display: none; }
+  .btn { width: 10rem; padding: 8px 10px; }
+}
+
+/* ---------- Panels: Steuerung, Bestenliste, Bilanz ---------- */
+.panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 20px;
+}
+.panel { padding: 16px; border: 2px solid var(--wall); border-radius: 4px; }
+.panel h2 { margin: 0 0 12px; font-size: 1rem; }
+.panel.controls { grid-column: 1 / -1; }
+.sub { margin: 0 0 8px; color: var(--muted); }
+.sub strong { color: var(--text); }
+
+/* Steuerung als Tastenkappen, die beim Drücken einrasten */
+.keys-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.keys-card { --c: var(--p1); padding-left: 12px; border-left: 4px solid var(--c); }
+.keys-card.p2 { --c: var(--p2); }
+.keys-card.neutral { --c: var(--muted); }
+.keys-card h3 { margin: 0 0 8px; font-size: 0.95rem; color: var(--c); }
+.keys-card p { margin: 8px 0 0; color: var(--muted); font-size: 0.8rem; line-height: 1.4; }
+.keyrow { display: flex; align-items: center; gap: 8px; margin: 6px 0; color: var(--muted); }
+
+kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.4rem;
+  height: 2.4rem;
+  padding: 0 0.6rem;
+  font: inherit;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--field);
+  border: 2px solid var(--wall);
+  border-bottom-width: 5px;
+  border-radius: 4px;
+}
+.keys-card kbd { --key: var(--c); }
+kbd.down {
+  transform: translateY(3px);
+  border-bottom-width: 2px;
+  border-color: var(--key, var(--wall));
+  background: var(--key, var(--wall));
+  color: var(--bg);
+}
+
+/* Bestenliste / letzte Spiele */
+.board { margin: 0; padding: 0; list-style: decimal inside; line-height: 1.7; font-size: 0.9rem; }
+.board .empty { list-style: none; color: var(--muted); }
+.board .new { color: var(--p1); font-weight: 700; }
+
+
+/* Scoreboard-Ansicht */
+#scoreboard { justify-content: flex-start; }
+.note { color: var(--muted); font-size: 0.85rem; }
+.board-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  width: 100%;
+  max-width: 720px;
+  text-align: left;
+}
+.board-grid h3 { margin: 0 0 8px; font-size: 1rem; }
+.board-grid .sub { margin: 0 0 8px; }
+
+@media (max-width: 700px) {
+  .panels { grid-template-columns: 1fr; }
+  .bar i { width: 12px; }
+}
+@media (max-width: 600px) {
+  .board-grid { grid-template-columns: 1fr; gap: 12px; }
+  #scoreboard, #gameover { position: fixed; inset: 0; z-index: 10; background: var(--bg); }
+}
+
+/* Namenseingabe nach der Runde */
+.name-form { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 12px; }
+.name-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.name-form input {
+  width: 11rem;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--text);
+  background: var(--field);
+  border: 2px solid var(--wall);
+  border-radius: 4px;
+}
+.name-form input:focus-visible { outline: 3px solid var(--p1); outline-offset: 2px; }
+.btn.compact { width: auto; padding: 10px 16px; }
+.msg { min-height: 1.2em; color: var(--muted); font-size: 0.85rem; }
