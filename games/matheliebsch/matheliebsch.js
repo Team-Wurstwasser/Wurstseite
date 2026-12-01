@@ -29,13 +29,13 @@ function clampStatus(){
 }
 
 const imageSources = {
-    mnf:"/img/games/matheliebsch/Mitternachtsformel.png",
-    elefant:"/img/games/matheliebsch/Elefant.png",
-    cookie:"/img/games/matheliebsch/Cookie.png",
-    schnecke:"/img/games/matheliebsch/Schnecke.png",
-    huhn:"/img/games/matheliebsch/Huhn.png",
-    traube:"/img/games/matheliebsch/Traube.png",
-    kuh:"/img/games/matheliebsch/Kuh.png"
+    mnf:"/games/matheliebsch/img/Mitternachtsformel.png",
+    elefant:"/games/matheliebsch/img/Elefant.png",
+    cookie:"/games/matheliebsch/img/Cookie.png",
+    schnecke:"/games/matheliebsch/img/Schnecke.png",
+    huhn:"/games/matheliebsch/img/Huhn.png",
+    traube:"/games/matheliebsch/img/Traube.png",
+    kuh:"/games/matheliebsch/img/Kuh.png"
 };
 
 const images = Object.fromEntries(
