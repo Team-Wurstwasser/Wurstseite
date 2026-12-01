@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta property="og:type" content="website">
+  <title>Pong – spielt euch den Ball zu</title>
+  <link rel="canonical" href="https://team-wurstwasser.com/games/pong.html">
+  <link rel="stylesheet" href="/css/games/pong.css">
+  <script src="/js/games/pong.js" defer></script>
+</head>
+<body>
+  <main class="game-wrap">
+    <h1>Pong von Docktorenils</h1>
+
+    <div class="hud" id="hud" data-mode="1">
+      <div class="side p1">
+        <div class="name">
+          <span id="p1-name">Spieler 1</span>
+          <span><span id="p1-label">Treffer</span> <strong id="p1-score">0</strong></span>
+        </div>
+        <div class="bar" id="p1-bar" role="img" aria-label="Leben Spieler 1"></div>
+      </div>
+      <div class="mid">
+        <span>Ballwechsel <strong id="streak">0</strong></span>
+        <span>Rekord <strong id="best">0</strong></span>
+      </div>
+      <div class="side p2">
+        <div class="name">
+          <span>Spieler 2</span>
+          <span>Treffer <strong id="p2-score">0</strong></span>
+        </div>
+        <div class="bar" id="p2-bar" role="img" aria-label="Leben Spieler 2"></div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <canvas id="game" width="800" height="400" aria-label="Spielfeld"></canvas>
+
+      <section class="overlay" id="menu">
+        <p class="intro">Spielt den Ball so lange wie möglich hin und her.</p>
+        <div class="buttons">
+          <button class="btn" id="btn-1p" type="button">
+            <strong>1 Spieler</strong>
+            <span>Du und der Computer teilt euch 8 Leben. Jeder Treffer gibt einen Punkt.</span>
+          </button>
+          <button class="btn" id="btn-2p" type="button">
+            <strong>2 Spieler</strong>
+            <span>Jeder hat 8 eigene Leben. Wer den Ball verpasst, verliert eins.</span>
+          </button>
+          <button class="btn" id="btn-scores" type="button">
+            <strong>Scoreboard</strong>
+            <span>Ergebnisse dieser Sitzung ansehen.</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="overlay" id="gameover" hidden>
+        <h2 id="over-title">Game Over</h2>
+        <p id="over-text"></p>
+        <form class="name-form" id="name-form" autocomplete="off">
+          <label><span id="name-1-label">Dein Name</span><input id="name-1" maxlength="12" placeholder="optional"></label>
+          <label id="name-2-wrap"><span>Name Spieler 2</span><input id="name-2" maxlength="12" placeholder="optional"></label>
+          <button class="btn compact" type="submit"><strong>Name speichern</strong></button>
+        </form>
+        <p class="msg" id="name-msg" role="status"></p>
+        <div class="buttons">
+          <button class="btn" id="btn-retry" type="button"><strong>Nochmal spielen</strong><span>Enter</span></button>
+          <button class="btn" id="btn-menu" type="button"><strong>Zurück zum Menü</strong><span>Esc</span></button>
+        </div>
+      </section>
+
+      <section class="overlay" id="scoreboard" hidden>
+        <h2>Scoreboard</h2>
+        <p class="note">Nur für diese Sitzung: Beim Neuladen oder Schließen der Seite wird alles gelöscht.</p>
+        <div class="board-grid">
+          <div>
+            <h3>1 Spieler</h3>
+            <p class="sub">Längster Ballwechsel: <strong id="solo-rally">0</strong></p>
+            <ol class="board" id="board-solo"></ol>
+          </div>
+          <div>
+            <h3>2 Spieler</h3>
+            <p class="sub">Längster Ballwechsel: <strong id="duo-rally">0</strong></p>
+            <ol class="board" id="board-duo"></ol>
+          </div>
+        </div>
+        <div class="buttons">
+          <button class="btn" id="btn-back" type="button"><strong>Zurück zum Menü</strong><span>Esc</span></button>
+          <button class="btn" id="btn-reset" type="button"><strong>Ergebnisse löschen</strong><span>Leert das Scoreboard</span></button>
+        </div>
+      </section>
+
+      <section class="overlay" id="leave-dialog" hidden role="alertdialog" aria-labelledby="leave-title">
+        <h2 id="leave-title">Spiel verlassen?</h2>
+        <p>Die laufende Runde wird nicht im Scoreboard gespeichert.</p>
+        <div class="buttons">
+          <button class="btn" id="btn-stay" type="button"><strong>Weiter spielen</strong><span>Esc</span></button>
+          <button class="btn" id="btn-leave" type="button"><strong>Verlassen</strong><span>Zurück zum Menü</span></button>
+        </div>
+      </section>
+    </div>
+
+    <div class="panels">
+      <section class="panel controls" aria-labelledby="controls-title">
+        <h2 id="controls-title">Steuerung</h2>
+        <div class="keys-grid">
+          <div class="keys-card">
+            <h3>Spieler 1</h3>
+            <div class="keyrow"><kbd data-key="KeyW">W</kbd> nach oben</div>
+            <div class="keyrow"><kbd data-key="KeyS">S</kbd> nach unten</div>
+            <p>Im Einzelspielermodus geht auch ↑ / ↓.</p>
+          </div>
+          <div class="keys-card p2">
+            <h3>Spieler 2</h3>
+            <div class="keyrow"><kbd data-key="ArrowUp">↑</kbd> nach oben</div>
+            <div class="keyrow"><kbd data-key="ArrowDown">↓</kbd> nach unten</div>
+            <p>Im Einzelspielermodus spielt hier der Computer.</p>
+          </div>
+          <div class="keys-card neutral">
+            <h3>Allgemein</h3>
+            <div class="keyrow"><kbd data-key="Space">Leertaste</kbd> Pause</div>
+            <div class="keyrow"><kbd data-key="Escape">Esc</kbd> Menü</div>
+            <div class="keyrow"><kbd data-key="Enter">Enter</kbd> Neustart</div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
