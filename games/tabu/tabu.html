@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="de">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description" content="Spiele Tabu kostenlos online! Erkläre den gesuchten Begriff in 60 Sekunden, ohne die verbotenen Wörter zu benutzen, und sammle so viele Punkte wie möglich.">
+        <meta property="og:type" content="website">
+        <meta property="og:image" content="https://team-wurstwasser.com/img/Logo.png">
+        <link rel="canonical" href="https://team-wurstwasser.com/games/tabu/tabu.html">
+        <title>Tabu Spiel | Team Wurstwasser</title>
+        <link rel="icon" type="image/x-icon" href="/favicon.ico">
+        <link rel="icon" type="image/png" sizes="256x256" href="/img/Logo.png">
+        <link rel="stylesheet" href="/css/style.css">
+        <link rel="stylesheet" href="/games/tabu/tabu.css">
+        <script src="/js/setup.js" defer></script>
+        <script src="/games/tabu/words.js" defer></script>
+        <script src="/games/tabu/tabu.js" defer></script>
+    </head>
+
+    <body>
+        <header>
+            <h1>TABU SPIEL</h1>
+            <p class="motto">"Alles hat ein Ende, nur die Wurst hat zwei."</p>
+        </header>
+
+        <main>
+            <div class="container">
+
+                <section class="card">
+                    <div class="hud-bar">
+                        <div>Zeit: <span id="timer" class="hud-value">60</span>s</div>
+                        <div>Punkte: <span id="score" class="hud-value">0</span></div>
+                    </div>
+                </section>
+
+                <section id="start-screen" class="card screen-center">
+                    <h2>Bereit für Tabu?</h2>
+                    <p class="start-description">Erkläre den Begriff oben, ohne die roten Wörter zu benutzen!</p>
+                    <button class="btn" onclick="startGame()">Spiel Starten</button>
+                </section>
+
+                <section id="game-screen" class="card hidden screen-center">
+                    <div id="target-word">LADE...</div>
+
+                    <ul id="taboo-list">
+                    </ul>
+                </section>
+
+                <section id="controls" class="card hidden">
+                    <div class="controls-group">
+                        <button class="btn btn-tabu" onclick="nextCard(false)">Tabu! (-1)</button>
+                        <button class="btn btn-correct" onclick="nextCard(true)">Richtig (+1)</button>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </body>
+</html>
