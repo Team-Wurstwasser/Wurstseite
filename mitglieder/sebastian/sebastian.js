@@ -131,7 +131,7 @@ window.addEventListener('keydown', (e) => {
                 res.textContent = '';
                 termBody.insertBefore(res, termInput.parentElement);
             } else if (trimmedCmd === 'exit') {
-                window.location.href = '/';
+                window.location.href = '/mitglieder/mitglieder.html';
             } else {
                 res.textContent = `bash: command not found: ${cmd}`;
                 termBody.insertBefore(res, termInput.parentElement);
