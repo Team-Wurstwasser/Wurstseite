@@ -4,7 +4,6 @@ let score = 0;
 let timeLeft = 60;
 let timerInterval = null;
 
-// Echter Fisher-Yates Shuffle
 function shuffle(array) {
     const arr = [...array];
     for (let i = arr.length - 1; i > 0; i--) {
@@ -14,28 +13,36 @@ function shuffle(array) {
     return arr;
 }
 
+function initCategorySelect() {
+    const select = document.getElementById('category');
+    select.add(new Option(`Alle Wortarten (${cards.length})`, 'all'));
+    for (const [key, label] of Object.entries(categories)) {
+        const count = cards.filter(c => c.category === key).length;
+        select.add(new Option(`${label} (${count})`, key));
+    }
+}
+
+document.addEventListener('DOMContentLoaded', initCategorySelect);
+
 function startGame() {
-    // Altes Intervall löschen, falls vorhanden
     if (timerInterval) clearInterval(timerInterval);
 
-    // Setup zurücksetzen
     score = 0;
     timeLeft = 60;
     document.getElementById('score').textContent = score;
     document.getElementById('timer').textContent = timeLeft;
 
-    // Karten korrekt mischen
-    deck = shuffle(cards);
+    const selected = document.getElementById('category').value;
+    const pool = selected === 'all' ? cards : cards.filter(c => c.category === selected);
+    deck = shuffle(pool);
     currentCardIndex = 0;
 
-    // UI umschalten
     document.getElementById('start-screen').classList.add('hidden');
     document.getElementById('game-screen').classList.remove('hidden');
     document.getElementById('controls').classList.remove('hidden');
 
     showCard();
 
-    // Timer starten
     timerInterval = setInterval(() => {
         timeLeft--;
         document.getElementById('timer').textContent = timeLeft;
@@ -54,7 +61,6 @@ function showCard() {
     const card = deck[currentCardIndex];
     document.getElementById('target-word').textContent = card.word;
 
-    // Modernere Variante zum Leeren & Befüllen der Liste
     const listEl = document.getElementById('taboo-list');
     listEl.replaceChildren(
         ...card.taboo.map(word => {
@@ -76,12 +82,10 @@ function nextCard(isCorrect) {
 
 function endGame(message = "Zeit abgelaufen!") {
     clearInterval(timerInterval);
-    
-    // Kurze Verzögerung, damit die UI vor dem Alert gerendert wird
+
     setTimeout(() => {
         alert(`${message}\nDein Endstand: ${score} Punkte!`);
 
-        // UI zurücksetzen
         document.getElementById('game-screen').classList.add('hidden');
         document.getElementById('controls').classList.add('hidden');
         document.getElementById('start-screen').classList.remove('hidden');
